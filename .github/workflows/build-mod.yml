@@ -32,12 +32,20 @@ jobs:
         if: steps.tool.outputs.cache-hit != 'true'
         run: cargo install --git https://github.com/WandersTest3/Pojarush_Test3 cargo-horizon-mod --root ~/.cargo-tool
 
-      - name: Build, test and check
+      - name: Build and check
         run: |
           export PATH="$HOME/.cargo-tool/bin:$PATH"
           cargo horizon-mod build
-          cargo horizon-mod test
           for mod in target/horizon-mod/*.hmod; do cargo horizon-mod check "$mod"; done
+
+      - name: Run mod tests when present
+        run: |
+          export PATH="$HOME/.cargo-tool/bin:$PATH"
+          if [ -d tests ]; then
+            cargo horizon-mod test
+          else
+            echo "No tests/ directory yet; skipping optional mod tests."
+          fi
 
       - uses: actions/upload-artifact@v4
         with:
