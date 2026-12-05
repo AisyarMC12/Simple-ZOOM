@@ -1,10 +1,17 @@
 id = "simple_zoom"
 name = "Simple Zoom"
-version = "0.1.0"
-description = "Hold Z to zoom, scroll to adjust, or use /zoom on mobile."
+version = "0.2.0"
+description = "A simple camera zoom mod with an in-game settings page."
 authors = ["AisyarMC12"]
 api = "0.1"
 side = "client"
-capabilities = ["input", "render"]
-experimental = ["input", "render"]
+capabilities = ["input", "render", "ui", "storage"]
+experimental = ["input", "render", "ui"]
 minecraft = "26.3"
+license = "MIT"
+icon = "assets/simple_zoom/icon.png"
+
+[contact]
+homepage = "https://github.com/AisyarMC12/Simple-ZOOM"
+sources = "https://github.com/AisyarMC12/Simple-ZOOM"
+issues = "https://github.com/AisyarMC12/Simple-ZOOM/issues"
