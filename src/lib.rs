@@ -1,116 +1,80 @@
 use horizon_mod_sdk::{
     Mod, Registration,
-    render,
-    storage,
-    ui::{self, ButtonWidget, SliderWidget, WidgetV2 as Widget},
+    input::{self, Event},
+    render::{self, Zoom},
 };
 
-const FILE: &str = "force_slim_settings.txt";
-const ENABLED: u32 = 1;
-const SIZE: u32 = 2;
-const RESET: u32 = 3;
-const MAX: u32 = 100;
+const KEY: &str = "zoom";
 
-#[derive(Clone, Copy)]
-struct Settings {
-    enabled: bool,
-    size: u32,
+struct SimpleZoom {
+    held: bool,
+    toggled: bool,
+    factor: f32,
 }
 
-impl Default for Settings {
-    fn default() -> Self {
-        Self { enabled: true, size: 75 }
+impl SimpleZoom {
+    fn active(&self) -> bool {
+        self.held || self.toggled
+    }
+
+    fn apply(&self) {
+        let active = self.active();
+        input::claim_wheel(active);
+        render::set_zoom(Zoom {
+            factor: if active { self.factor } else { 1.0 },
+            smooth: true,
+            turn: 0.5,
+        });
     }
 }
 
-impl Settings {
-    fn load() -> Self {
-        let mut out = Self::default();
-        let Some(text) = storage::get(FILE).and_then(|v| String::from_utf8(v).ok()) else {
-            return out;
+impl Mod for SimpleZoom {
+    fn init() -> Result<(Self, Registration), String> {
+        input::register_key(KEY, "Zoom (hold)", "key.keyboard.z")?;
+        let this = Self {
+            held: false,
+            toggled: false,
+            factor: 4.0,
         };
-        for line in text.lines() {
-            let Some((key, value)) = line.split_once('=') else { continue };
-            match key.trim() {
-                "enabled" => out.enabled = value.trim() == "1",
-                "size" => out.size = value.trim().parse::<u32>().unwrap_or(out.size).clamp(25, MAX),
+        this.apply();
+        Ok((this, Registration::new().on_frame().command("zoom")))
+    }
+
+    fn frame(&mut self, _seconds: f32) {
+        for event in input::poll() {
+            match event {
+                Event::KeyDown(name) if name == KEY => self.held = true,
+                Event::KeyUp(name) if name == KEY => self.held = false,
+                Event::Wheel(steps) if self.active() => {
+                    // Positive wheel steps move away from the player (zoom out).
+                    self.factor = (self.factor / 1.25_f32.powf(steps))
+                        .clamp(1.25, 10.0);
+                }
                 _ => {}
             }
         }
-        out
+        self.apply();
     }
 
-    fn save(self) {
-        let text = format!("enabled={}\nsize={}\n", u32::from(self.enabled), self.size);
-        let _ = storage::set(FILE, text.as_bytes());
-    }
-
-    fn apply(self) {
-        // API level 19: this affects first-person arms only.
-        render::set_hand_size(if self.enabled { self.size as f32 / 100.0 } else { 1.0 });
-    }
-
-    fn page(self) {
-        ui::set_settings_v2(&[
-            Widget::Button(ButtonWidget {
-                id: ENABLED,
-                label: format!("Force Slim (first-person): {}", if self.enabled { "On" } else { "Off" }),
-            }),
-            Widget::Slider(SliderWidget {
-                id: SIZE,
-                label: format!("Arm size: {}%", self.size),
-                steps: MAX,
-                position: self.size,
-            }),
-            Widget::Button(ButtonWidget { id: RESET, label: "Reset to defaults".into() }),
-        ]);
-        ui::set_resets(&[ENABLED, SIZE]);
-    }
-}
-
-struct ForceSlim {
-    settings: Settings,
-}
-
-impl ForceSlim {
-    fn changed(&self) {
-        self.settings.save();
-        self.settings.apply();
-        self.settings.page();
-    }
-}
-
-impl Mod for ForceSlim {
-    fn init() -> Result<(Self, Registration), String> {
-        let settings = Settings::load();
-        settings.apply();
-        settings.page();
-        Ok((Self { settings }, Registration::new()))
-    }
-
-    fn ui_select(&mut self, id: u32, row: u32) {
-        if row == u32::MAX {
-            match id {
-                ENABLED => self.settings.enabled = Settings::default().enabled,
-                SIZE => self.settings.size = Settings::default().size,
-                _ => return,
-            }
-            self.changed();
-            return;
+    fn command(&mut self, _name: &str, args: &str) -> Result<Option<String>, String> {
+        match args.trim().to_ascii_lowercase().as_str() {
+            "" | "toggle" => self.toggled = !self.toggled,
+            "on" => self.toggled = true,
+            "off" => self.toggled = false,
+            "4" => self.factor = 4.0,
+            "2" => self.factor = 2.0,
+            "6" => self.factor = 6.0,
+            "8" => self.factor = 8.0,
+            "10" => self.factor = 10.0,
+            other => return Err(format!("Use /zoom [on|off|toggle|2|4|6|8|10], not '{other}'")),
         }
-
-        match id {
-            ENABLED => self.settings.enabled = !self.settings.enabled,
-            SIZE => self.settings.size = row.clamp(25, MAX),
-            RESET => self.settings = Settings::default(),
-            _ => return,
-        }
-        self.changed();
-    }
-
-    fn ui_settings_opened(&mut self) {
-        self.settings.page();
+        self.apply();
+        Ok(Some(format!(
+            "Zoom {} ({:.2}x)",
+            if self.active() { "ON" } else { "OFF" },
+            self.factor
+        )))
     }
 }
 
-horizon_mod_sdk::export_mod!(ForceSlim);
+horizon_mod_sdk::export_mod!(SimpleZoom);
