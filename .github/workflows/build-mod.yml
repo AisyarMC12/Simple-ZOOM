@@ -1,0 +1,45 @@
+name: Build Punchy Horizon (WebAssembly)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-mod.yml"
+      - "README.md"
+      - "docs/**"
+
+permissions:
+  contents: read
+
+jobs:
+  build-wasm:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Install cargo-horizon-mod
+        run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
+
+      - name: Generate official WebAssembly template
+        run: cargo horizon-mod new punchy_horizon --template wasm
+
+      - name: Build WebAssembly mod package
+        working-directory: punchy_horizon
+        run: cargo horizon-mod build --wasm
+
+      - name: Validate .hmod package
+        working-directory: punchy_horizon
+        run: cargo horizon-mod check target/horizon-mod/punchy_horizon.hmod
+
+      - name: Upload .hmod artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: punchy-horizon-wasm
+          path: punchy_horizon/target/horizon-mod/punchy_horizon.hmod
+          if-no-files-found: error
+          retention-days: 14
