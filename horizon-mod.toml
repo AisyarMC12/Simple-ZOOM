@@ -1,10 +1,10 @@
-id = "force_slim"
-name = "Force Slim"
+id = "simple_zoom"
+name = "Simple Zoom"
 version = "0.1.0"
-description = "Adjusts first-person arm size in Pojarush."
+description = "Hold Z to zoom, scroll to adjust, or use /zoom on mobile."
 authors = ["AisyarMC12"]
 api = "0.1"
 side = "client"
-capabilities = ["render", "ui", "storage"]
-experimental = ["render", "ui"]
+capabilities = ["input", "render"]
+experimental = ["input", "render"]
 minecraft = "26.3"
