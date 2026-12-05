@@ -29,7 +29,7 @@ jobs:
           s = p.read_text()
           s = s.replace("edition.workspace = true", 'edition = "2024"')
           s = s.replace("license.workspace = true", 'license = "MIT"')
-          s = s.replace("\\n[lints]\\nworkspace = true\\n", "\\n")
+          s = s.replace("\n[lints]\nworkspace = true\n", "\n")
           p.write_text(s)
           PY
 
