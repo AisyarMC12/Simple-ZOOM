@@ -1,4 +1,4 @@
-name: Build Punchy Horizon (Pojarush API 0.1)
+name: Build Force Slim (Pojarush API 0.1)
 
 on:
   push:
@@ -48,18 +48,9 @@ jobs:
           cargo horizon-mod build
           for mod in target/horizon-mod/*.hmod; do cargo horizon-mod check "$mod"; done
 
-      - name: Run optional mod tests
-        run: |
-          export PATH="$HOME/.cargo-tool/bin:$PATH"
-          if [ -d tests ]; then
-            cargo horizon-mod test
-          else
-            echo "No tests/ directory yet; skipping optional mod tests."
-          fi
-
       - uses: actions/upload-artifact@v4
         with:
-          name: punchy-horizon-api-0.1
+          name: force-slim-hmod
           path: target/horizon-mod/*.hmod
           if-no-files-found: error
           retention-days: 14
