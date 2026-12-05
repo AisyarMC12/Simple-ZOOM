@@ -26,3 +26,12 @@ Do not use the latest `cargo horizon-mod` to generate an API 0.2 project and the
 ## Independence
 
 Do not copy proprietary code, assets, or implementation from PR FPS, Punchy!, or Punchy! Moves. Use the PR FPS package only as a compatibility reference.
+
+
+## Implemented settings scaffold
+
+The mod now exposes an Options > Mods page with toggles for hand animations and arm-holds-items, plus strength sliders (0.00x–2.00x) for camera sway, walking bob, idle breathing, attack swing and item switching. Values are saved with the mod's storage capability and applied through the Pojarush first-person hand animation API (API level 18).
+
+## Hand position limitation
+
+The current Pojarush API contract documents animation strengths for the vanilla first-person hands and a separate hand-size control (API level 19), but no direct X/Y/Z position-offset function for those hands. The UI must not pretend that animation strength is a position control. True position sliders need a supported runtime hook or a separate custom-arm rendering implementation.
