@@ -3,7 +3,7 @@
 A small client-side camera zoom mod.
 
 ## Controls
-- Hold **Z** to zoom in (default 4x); release to return to normal.
+- Hold **V** to zoom in (default 4x); release to return to normal.
 - Scroll while holding Z to zoom from 1.25x to 10x.
 - On touch devices, use the in-game chat command `/zoom` to toggle zoom.
 - Commands: `/zoom on`, `/zoom off`, `/zoom 2`, `/zoom 4`, `/zoom 6`, `/zoom 8`, `/zoom 10`.
