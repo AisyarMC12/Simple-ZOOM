@@ -1,4 +1,4 @@
-name: Build Punchy Horizon (WebAssembly)
+name: API 0.1 Compatibility Gate
 
 on:
   workflow_dispatch:
@@ -12,37 +12,19 @@ on:
 permissions:
   contents: read
 
-env:
-  CARGO_NET_GIT_FETCH_WITH_CLI: true
-
 jobs:
-  build-wasm:
+  api-compatibility:
     runs-on: ubuntu-latest
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
 
-      - name: Install Rust
-        uses: dtolnay/rust-toolchain@stable
+      - name: Verify requested target
+        run: |
+          echo "Requested target: Horizon API 0.1 / Minecraft 26.3"
+          grep -q 'Target Horizon API: 0.1' README.md
 
-      - name: Install cargo-horizon-mod
-        run: cargo install --locked --git https://github.com/horizon-rust/horizon cargo-horizon-mod
-
-      - name: Generate official WebAssembly template
-        run: cargo horizon-mod new punchy_horizon --template wasm
-
-      - name: Build WebAssembly mod package
-        working-directory: punchy_horizon
-        run: cargo horizon-mod build --wasm
-
-      - name: Validate .hmod package
-        working-directory: punchy_horizon
-        run: cargo horizon-mod check target/horizon-mod/punchy_horizon.hmod
-
-      - name: Upload .hmod artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: punchy-horizon-wasm
-          path: punchy_horizon/target/horizon-mod/punchy_horizon.hmod
-          if-no-files-found: error
-          retention-days: 14
+      - name: Refuse incompatible current toolchain
+        run: |
+          echo "::error::Build stopped safely. The current official cargo horizon-mod toolchain targets API 0.2, while this project explicitly targets the legacy API 0.1 runtime. No verified API 0.1 SDK/toolchain pin is available in this repository yet. A fake or API 0.2 .hmod will not be produced."
+          exit 1
