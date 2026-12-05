@@ -17,20 +17,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Check out Pojarush SDK and toolchain
+        uses: actions/checkout@v4
+        with:
+          repository: WandersTest3/Pojarush_Test3
+          path: pojarush
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
 
-      - name: Cache the Pojarush mod tool
-        id: tool
-        uses: actions/cache@v4
-        with:
-          path: ~/.cargo-tool
-          key: pojarush-mod-tool-${{ runner.os }}-v1
-
-      - name: Install the Pojarush API 0.1 mod tool
-        if: steps.tool.outputs.cache-hit != 'true'
-        run: cargo install --git https://github.com/WandersTest3/Pojarush_Test3 cargo-horizon-mod --root ~/.cargo-tool
+      - name: Install Pojarush mod builder
+        run: cargo install --path pojarush/horizon/crates/cargo-horizon-mod --root ~/.cargo-tool
 
       - name: Build and check
         run: |
@@ -38,7 +36,7 @@ jobs:
           cargo horizon-mod build
           for mod in target/horizon-mod/*.hmod; do cargo horizon-mod check "$mod"; done
 
-      - name: Run mod tests when present
+      - name: Run optional mod tests
         run: |
           export PATH="$HOME/.cargo-tool/bin:$PATH"
           if [ -d tests ]; then
