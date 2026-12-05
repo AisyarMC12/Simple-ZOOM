@@ -1,4 +1,4 @@
-name: Build Force Slim (Pojarush API 0.1)
+name: Build Simple Zoom (Pojarush API 0.1)
 
 on:
   push:
@@ -50,7 +50,7 @@ jobs:
 
       - uses: actions/upload-artifact@v4
         with:
-          name: force-slim-hmod
+          name: simple-zoom-hmod
           path: target/horizon-mod/*.hmod
           if-no-files-found: error
           retention-days: 14
