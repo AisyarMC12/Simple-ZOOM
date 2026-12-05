@@ -1,12 +1,10 @@
-name: Build Simple Zoom (Pojarush API 0.1)
+name: Build and Release Simple Zoom
 
 on:
   push:
     branches: [main]
   pull_request:
   workflow_dispatch:
-  release:
-    types: [published]
 
 permissions:
   contents: write
@@ -31,7 +29,7 @@ jobs:
           s = p.read_text()
           s = s.replace("edition.workspace = true", 'edition = "2024"')
           s = s.replace("license.workspace = true", 'license = "MIT"')
-          s = s.replace("\n[lints]\nworkspace = true\n", "\n")
+          s = s.replace("\\n[lints]\\nworkspace = true\\n", "\\n")
           p.write_text(s)
           PY
 
@@ -55,8 +53,11 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
-      - name: Attach to the release
-        if: github.event_name == 'release'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" target/horizon-mod/*.hmod --clobber
+      - name: Create GitHub Release and attach HMOD
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.${{ github.run_number }}
+          name: Simple Zoom v0.1.${{ github.run_number }}
+          generate_release_notes: true
+          files: target/horizon-mod/*.hmod
