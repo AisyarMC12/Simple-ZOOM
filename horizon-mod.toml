@@ -1,9 +1,10 @@
 id = "punchy_horizon"
 name = "Punchy Horizon"
-version = "0.1.0"
-description = "Independent first-person animation experiment for Pojarush."
+version = "0.2.0"
+description = "Independent first-person hand animation controls for Pojarush."
 authors = ["AisyarMC12"]
 api = "0.1"
 side = "client"
-capabilities = ["chat"]
+capabilities = ["render", "ui", "storage"]
+experimental = ["render", "ui"]
 minecraft = "26.3"
