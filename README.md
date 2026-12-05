@@ -1,18 +1,27 @@
 # Simple Zoom for Pojarush 26.3
 
-A small client-side camera zoom mod.
+A lightweight client-side camera zoom mod with an in-game settings page.
 
 ## Controls
 - Hold **Z** to zoom in (default 4x); release to return to normal.
-- Scroll while holding Z to zoom from 1.25x to 10x.
-- On touch devices, use the in-game chat command `/zoom` to toggle zoom.
-- Commands: `/zoom on`, `/zoom off`, `/zoom 2`, `/zoom 4`, `/zoom 6`, `/zoom 8`, `/zoom 10`.
+- In **Toggle** mode, press Z once to enable zoom and again to disable it.
+- Scroll while zooming to adjust magnification from 2x to 10x.
+- Rebind the zoom key in **Options → Mods → Simple Zoom**.
+
+## Settings
+Open **Options → Mods → Simple Zoom** to:
+- Set zoom strength (2x–10x).
+- Switch between Hold and Toggle modes.
+- Reset settings to defaults.
+
+Settings are saved between game sessions. No chat commands are required.
 
 ## Compatibility
 - Minecraft 26.3
 - Pojarush Horizon mod API 0.1
-- Uses only `input.register-key`, `input.poll`, `input.claim-wheel`, and `render.set-zoom`, which are API level 0 in the checked SDK API table.
-- No API 18/19 hand-rendering calls.
 
 ## Build
-GitHub Actions produces a `.hmod` artifact named `simple-zoom-hmod`.
+GitHub Actions builds and checks the `.hmod`, then publishes it as a GitHub Release asset after a successful build.
+
+## License
+MIT. See [LICENSE](LICENSE).
