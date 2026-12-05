@@ -30,7 +30,7 @@ impl SimpleZoom {
 
 impl Mod for SimpleZoom {
     fn init() -> Result<(Self, Registration), String> {
-        input::register_key(KEY, "Zoom (hold V)", "key.keyboard.v")?;
+        input::register_key(KEY, "Zoom (hold Z)", "key.keyboard.z")?;
         let this = Self {
             held: false,
             toggled: false,
