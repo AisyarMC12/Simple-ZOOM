@@ -23,6 +23,18 @@ jobs:
           repository: WandersTest3/Pojarush_Test3
           path: pojarush
 
+      - name: Make the standalone SDK manifest explicit
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("pojarush/horizon/crates/horizon-mod-sdk/Cargo.toml")
+          s = p.read_text()
+          s = s.replace("edition.workspace = true", 'edition = "2024"')
+          s = s.replace("license.workspace = true", 'license = "MIT"')
+          s = s.replace("\n[lints]\nworkspace = true\n", "\n")
+          p.write_text(s)
+          PY
+
       - uses: dtolnay/rust-toolchain@stable
         with:
           targets: wasm32-unknown-unknown
